@@ -1,5 +1,6 @@
 import { isValidAppId } from '../shared/defaults.js';
 import { getSettings, saveSettings } from '../shared/storage.js';
+import { safeFaviconUrl } from '../shared/presence.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -11,6 +12,7 @@ const el = {
   previewDetails: $('preview-details'),
   previewState: $('preview-state'),
   previewTime: $('preview-time'),
+  tabIcon: $('tab-icon'),
   currentTab: $('current-tab'),
   setupBanner: $('setup-banner'),
   setupButton: $('setup-button'),
@@ -97,6 +99,15 @@ function setBadge(text, tone) {
   el.liveBadge.dataset.tone = tone;
 }
 
+function renderTabIcon(value) {
+  const fallback = el.tabIcon.dataset.fallback;
+  const iconUrl = safeFaviconUrl(value);
+  const nextSource = iconUrl || fallback;
+  if (el.tabIcon.getAttribute('src') !== nextSource) {
+    el.tabIcon.src = nextSource;
+  }
+}
+
 function render(status) {
   if (!status?.ok) {
     el.popupStatus.textContent = 'Status unavailable';
@@ -114,6 +125,7 @@ function render(status) {
   const connected = hostOk && discordOk;
   const activity = status.activity;
   const preview = status.preview || {};
+  renderTabIcon(preview.iconUrl);
 
   el.enabledToggle.checked = Boolean(status.enabled);
   el.enabledToggle.disabled = busy;
@@ -260,6 +272,11 @@ el.reconnect.addEventListener('click', reconnect);
 window.addEventListener('pagehide', () => {
   if (pollTimer) clearInterval(pollTimer);
   if (elapsedTimer) clearInterval(elapsedTimer);
+});
+
+el.tabIcon.addEventListener('error', () => {
+  const fallback = el.tabIcon.dataset.fallback;
+  if (el.tabIcon.getAttribute('src') !== fallback) el.tabIcon.src = fallback;
 });
 
 refresh();

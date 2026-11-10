@@ -50,7 +50,7 @@
 
           <div id="presence-preview" class="presence-preview is-empty" aria-label="Discord activity preview">
             <div class="presence-art">
-              <img src="../../icons/icon128.png" alt="">
+              <img id="presence-art-img" src="../../icons/icon128.png" data-fallback="../../icons/icon128.png" alt="">
             </div>
             <div class="presence-body">
               <p class="presence-app">Chrome <span class="preview-tag">Preview</span></p>
@@ -248,16 +248,7 @@
                 <p class="field-hint">Full URLs can contain search terms or tokens.</p>
               </div>
 
-              <div class="field">
-                <label class="field-label" for="large-image-key">Large image – asset key</label>
-                <input id="large-image-key" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. chrome">
-                <p class="field-hint">Leave empty if you haven't uploaded an asset.</p>
-              </div>
 
-              <div class="field">
-                <label class="field-label" for="large-text">Large image – tooltip</label>
-                <input id="large-text" class="input" type="text" autocomplete="off" placeholder="Google Chrome">
-              </div>
             </div>
 
             <div class="divider"></div>
@@ -278,8 +269,8 @@
                 <span>
                   <strong>Use website icon</strong>
                   <small>
-                    Uses the icon shown in the site's tab. Discord loads it through Google, which
-                    sends the visited domain to Google. Turn this off if you prefer not to share it.
+                    Uses the active tab's icon in Discord. If Chrome doesn't provide one, the fallback
+                    template may send the domain to its image service. Turn this off to avoid sharing it.
                   </small>
                 </span>
                 <span class="switch">
@@ -302,10 +293,19 @@
               <summary>Small image and additional Rich Presence assets</summary>
               <p>
                 Upload additional images in the Developer Portal under <em>Rich Presence → Art Assets</em>.
-                Leave the fields empty if you don't upload any. The included
-                <code>assets/discord-asset.png</code> works well as a large image.
+                To use your large asset instead of the tab favicon, turn off <em>Use website icon</em> above.
+                Leave unused fields empty. The included <code>assets/discord-asset.png</code> works well as a large image.
               </p>
-              <div class="field-grid">
+              <div class="field-grid advanced-assets">
+                <div class="field">
+                  <label class="field-label" for="large-image-key">Large image – asset key</label>
+                  <input id="large-image-key" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. chrome">
+                  <p class="field-hint">Leave empty if you haven't uploaded an asset.</p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="large-text">Large image – tooltip</label>
+                  <input id="large-text" class="input" type="text" autocomplete="off" placeholder="Google Chrome">
+                </div>
                 <div class="field">
                   <label class="field-label" for="small-image-key">Small image – asset key</label>
                   <input id="small-image-key" class="input" type="text" autocomplete="off" spellcheck="false" placeholder="optional">
@@ -450,6 +450,7 @@
               <span>Host: <code id="about-host">app.chromepresence.host</code></span>
               <span>Not affiliated with Google or Discord.</span>
             </div>
+            <button id="restart-onboarding" class="btn btn-quiet" type="button">Run setup guide again</button>
           </div>
         </section>
 
@@ -460,6 +461,87 @@
           </p>
         </footer>
       </main>
+    </div>
+
+    <div id="onboarding" class="onboarding" hidden>
+      <div class="onboarding-backdrop"></div>
+      <section class="onboarding-dialog" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+        <header class="onboarding-header">
+          <div class="onboarding-brand">
+            <img src="../../icons/icon48.png" alt="" width="36" height="36">
+            <div>
+              <p class="eyebrow" data-i18n="welcomeEyebrow">Welcome</p>
+              <h1 id="onboarding-title" data-i18n="welcomeTitle">Let's get Chrome Presence ready</h1>
+            </div>
+          </div>
+          <p id="onboarding-progress" class="onboarding-progress" aria-live="polite"></p>
+        </header>
+
+        <div class="onboarding-progress-track" aria-hidden="true">
+          <span id="onboarding-progress-bar"></span>
+        </div>
+
+        <div class="onboarding-body">
+          <section data-onboarding-step="0">
+            <h2 data-i18n="languageTitle">Choose your language</h2>
+            <p class="onboarding-copy" data-i18n="languageCopy">Choose the language for this setup guide. You can run it again from About to change it.</p>
+            <label class="field-label" for="onboarding-language" data-i18n="languageLabel">Language</label>
+            <select id="onboarding-language" class="select">
+              <option value="de">Deutsch</option>
+              <option value="en">English</option>
+            </select>
+          </section>
+
+          <section data-onboarding-step="1" hidden>
+            <h2 data-i18n="appTitle">Connect your Discord application</h2>
+            <p class="onboarding-copy" data-i18n="appCopy">Create an application in the Discord Developer Portal and paste its Application ID here.</p>
+            <label class="field-label" for="onboarding-app-id" data-i18n="appIdLabel">Discord Application ID</label>
+            <input id="onboarding-app-id" class="input" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="123456789012345678" aria-describedby="onboarding-app-id-help onboarding-app-id-error">
+            <p id="onboarding-app-id-help" class="field-hint" data-i18n="appIdHelp">The ID is in your application's General Information page.</p>
+            <p id="onboarding-app-id-error" class="field-error" role="alert" hidden></p>
+            <div class="onboarding-note" role="note">
+              <strong data-i18n="secretTitle">No secret or bot token needed</strong>
+              <p data-i18n="secretCopy">Only the public Application ID is used. Never enter your Client Secret or a bot token here.</p>
+            </div>
+            <a class="onboarding-link" href="https://discord.com/developers/applications" target="_blank" rel="noreferrer" data-i18n="portalLink">Open Discord Developer Portal</a>
+          </section>
+
+          <section data-onboarding-step="2" hidden>
+            <h2 data-i18n="hostTitle">Install the local bridge</h2>
+            <p class="onboarding-copy" data-i18n="hostCopy">The bridge connects Chrome to the Discord desktop app on this computer. Run the installer from the ChromePresence project folder.</p>
+            <div class="onboarding-command">
+              <span id="onboarding-platform-label">Linux / macOS</span>
+              <code id="onboarding-command">./host/install.sh</code>
+              <button id="onboarding-copy-command" class="btn btn-secondary" type="button" data-i18n="copyCommand">Copy command</button>
+            </div>
+            <p class="field-hint" data-i18n="hostHelp">Requires Node.js 18 or newer. After installation, reload Chrome Presence at chrome://extensions.</p>
+            <div class="onboarding-note" role="note">
+              <strong data-i18n="localTitle">Your data stays local</strong>
+              <p data-i18n="localCopy">The bridge runs on your computer and talks to Discord over its local connection.</p>
+            </div>
+          </section>
+
+          <section data-onboarding-step="3" hidden>
+            <h2 data-i18n="discordTitle">Check Discord and finish</h2>
+            <ul class="onboarding-checklist">
+              <li data-i18n="discordDesktop">Open the Discord desktop app (the browser version is not enough).</li>
+              <li data-i18n="discordPrivacy">Allow activity sharing in Discord's Activity Privacy settings.</li>
+              <li data-i18n="discordStatus">Your Discord status must not be Invisible.</li>
+            </ul>
+            <p class="onboarding-copy" data-i18n="discordHelp">You can adjust what appears on your profile in the Display settings.</p>
+          </section>
+
+          <p id="onboarding-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <footer class="onboarding-footer">
+          <button id="onboarding-skip" class="btn btn-quiet" type="button" data-i18n="skip">Set up later</button>
+          <div class="onboarding-actions">
+            <button id="onboarding-back" class="btn btn-quiet" type="button" data-i18n="back" hidden>Back</button>
+            <button id="onboarding-next" class="btn btn-primary" type="button" data-i18n="next">Continue</button>
+          </div>
+        </footer>
+      </section>
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

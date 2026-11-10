@@ -5,6 +5,7 @@ import { normalizeSettings } from '../src/shared/defaults.js';
 import {
   activityKey,
   createActivity,
+  safeFaviconUrl,
   truncate,
 } from '../src/shared/presence.js';
 
@@ -171,6 +172,35 @@ test('uses the website icon by default and builds asset keys', () => {
   assert.match(favicon.activity.assets.large_image, /^https:\/\/www\.google\.com\//);
   assert.match(favicon.activity.assets.large_image, /youtube\.com/);
   assert.equal(favicon.activity.assets.large_text, 'youtube.com');
+});
+
+test('prefers the active tab favicon for Discord and validates its URL', () => {
+  const built = createActivity({
+    tab: tab({ favIconUrl: 'https://www.youtube.com/s/desktop/abc/favicon.ico' }),
+    settings: settings(),
+    startedAt: NOW,
+    now: NOW,
+  });
+
+  assert.equal(
+    built.activity.assets.large_image,
+    'https://www.youtube.com/s/desktop/abc/favicon.ico',
+  );
+  assert.equal(built.activity.assets.large_text, 'youtube.com');
+  assert.equal(safeFaviconUrl('javascript:alert(1)'), '');
+  assert.equal(safeFaviconUrl('data:image/png;base64,AAAA'), '');
+  assert.equal(safeFaviconUrl('https://user:pass@example.com/icon.png'), '');
+});
+
+test('uses the configured favicon fallback when the tab icon is unavailable', () => {
+  const built = createActivity({
+    tab: tab({ favIconUrl: 'chrome://favicon/example.com' }),
+    settings: settings(),
+    startedAt: NOW,
+    now: NOW,
+  });
+
+  assert.match(built.activity.assets.large_image, /^https:\/\/www\.google\.com\//);
 });
 
 test('ignores invalid activity types and future start times', () => {

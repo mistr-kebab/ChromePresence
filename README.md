@@ -114,7 +114,9 @@ After installing:
 5. Click **Restart connection**.
 
 A bot token, OAuth, or inviting a bot is **not** required. The Application ID
-is not a secret.
+is not a secret. On first install, the German/English setup guide walks through
+the ID, local host installation, and Discord activity settings. Reopen it from
+**About → Run setup guide again**.
 
 ### 4. Optional: upload an image
 
@@ -152,7 +154,7 @@ For activity to be visible:
 | **First line** | Tab title or domain only |
 | **Second line** | Domain, domain + path, or full URL |
 | **Elapsed time** | Shows “for …”; starts when you switch to a page |
-| **Website icon** | Uses the tab's site icon, loaded through Google (on by default) |
+| **Website icon** | Uses the active tab's favicon (on by default); falls back to the configured icon service if Chrome has no icon |
 | **Large/small image** | Asset keys from your Discord application |
 | **Only when Chrome is focused** | Hides presence when Chrome is not focused |
 | **Idle detection** | Hides presence after X minutes without input; `0` disables it |
@@ -171,7 +173,7 @@ For a more discreet profile:
 - **First line:** Domain only
 - **Second line:** Domain only
 - **Elapsed time:** off
-- **Website icon:** off (this prevents domains from being sent to Google)
+- **Website icon:** off (this prevents the favicon URL from being included in your Discord activity; Google is used only as a fallback)
 - **Only when Chrome is focused:** on
 - **Don't share incognito tabs:** on
 - Add sensitive domains to the exclusion list
@@ -213,10 +215,12 @@ Flatpak and Snap paths. On Windows it connects to Discord's
 | `alarms` | Wake the service worker periodically and check the connection |
 
 There are **no content scripts**, no access to page contents, no
-web-accessible resources, and no network access from the extension. The one
-optional external request comes from the website-icon feature: Discord loads
-the favicon from Google, which sends the visited domain to Google. It is on by
-default and can be turned off in the settings.
+web-accessible resources, and no network access from the extension. When the
+website-icon feature is enabled, the active tab's favicon URL is included in
+the Discord activity so Discord can load the image. If Chrome doesn't provide a
+usable favicon URL, the configured template is used as a fallback; the default
+fallback is Google's favicon service and sends the visited domain to Google.
+Turn off **Use website icon** to omit the image URL from the activity.
 
 ## Diagnostics and tests
 

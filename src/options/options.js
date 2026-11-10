@@ -5,6 +5,8 @@ import {
   normalizeSettings,
 } from '../shared/defaults.js';
 import { getSettings, saveSettings } from '../shared/storage.js';
+import { safeFaviconUrl } from '../shared/presence.js';
+import { initOnboarding } from './onboarding.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -16,6 +18,7 @@ const el = {
   enabledToggle: $('enabled-toggle'),
   toggleHint: $('toggle-hint'),
   presencePreview: $('presence-preview'),
+  presenceArtImg: $('presence-art-img'),
   previewDetails: $('preview-details'),
   previewState: $('preview-state'),
   previewTime: $('preview-time'),
@@ -53,6 +56,7 @@ const el = {
   idleTimeout: $('idle-timeout'),
   excludedDomains: $('excluded-domains'),
   toast: $('toast'),
+  restartOnboarding: $('restart-onboarding'),
 };
 
 const REASON_LABELS = {
@@ -250,6 +254,15 @@ function setStep(step, done, label, badgeText, tone) {
   badge.dataset.tone = tone || (done ? 'ok' : 'warn');
 }
 
+function renderTabIcon(value) {
+  const fallback = el.presenceArtImg.dataset.fallback;
+  const iconUrl = safeFaviconUrl(value);
+  const nextSource = iconUrl || fallback;
+  if (el.presenceArtImg.getAttribute('src') !== nextSource) {
+    el.presenceArtImg.src = nextSource;
+  }
+}
+
 function renderStatus(status) {
   if (!status?.ok) {
     el.statusDot.dataset.tone = 'danger';
@@ -377,6 +390,7 @@ function renderStatus(status) {
 
   const activity = status.activity;
   const preview = status.preview || {};
+  renderTabIcon(preview.iconUrl);
   el.presencePreview.classList.toggle('is-empty', !activity);
   if (activity) {
     el.previewDetails.textContent = activity.details || 'Chrome';
@@ -450,6 +464,18 @@ async function copyText(text) {
 }
 
 function bindEvents() {
+  el.restartOnboarding.addEventListener('click', async () => {
+    await chrome.storage.local.remove('onboardingComplete');
+    window.location.reload();
+  });
+
+  el.presenceArtImg.addEventListener('error', () => {
+    const fallback = el.presenceArtImg.dataset.fallback;
+    if (el.presenceArtImg.getAttribute('src') !== fallback) {
+      el.presenceArtImg.src = fallback;
+    }
+  });
+
   el.appId.addEventListener('input', () => {
     const valid = validateAppId(false);
     updateToggleHint();
@@ -598,6 +624,16 @@ async function main() {
     settings = normalizeSettings({});
     populateForm();
   }
+
+  await initOnboarding({
+    settings,
+    onSettingsSaved: (saved) => {
+      settings = saved;
+      el.appId.value = saved.appId;
+      validateAppId(false);
+      updateToggleHint();
+    },
+  });
 
   await refreshStatus();
   statusTimer = setInterval(refreshStatus, 2500);

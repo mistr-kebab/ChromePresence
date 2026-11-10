@@ -6,7 +6,7 @@ import {
   STORAGE_KEY,
 } from './shared/defaults.js';
 import { getHostname, displayHost } from './shared/domain.js';
-import { activityKey, createActivity } from './shared/presence.js';
+import { activityKey, createActivity, safeFaviconUrl } from './shared/presence.js';
 import { getSession, getSettings, saveSession } from './shared/storage.js';
 
 const SEND_INTERVAL_MS = 4500;
@@ -232,6 +232,7 @@ async function refresh(reason) {
   state.preview = {
     title: tab.title || '',
     host,
+    iconUrl: safeFaviconUrl(tab.favIconUrl),
     reason: null,
     tabId: tab.id ?? null,
   };

@@ -114,20 +114,21 @@ Discord servers on the internet and does not require Discord credentials.
 
 ## Website icon (favicon)
 
-By default, **Use website icon** is enabled. Discord displays the site's tab
-icon as the large image. The extension builds a URL following this pattern:
+By default, **Use website icon** is enabled. When Chrome provides a usable
+favicon URL, the extension passes that URL to Discord as `large_image`. Discord
+loads the image from the website that hosts the favicon; the extension itself
+does not fetch it.
+
+If Chrome has no usable favicon URL, the extension uses the configured HTTPS
+URL template containing `{domain}`. The default fallback is:
 
 ```text
 https://www.google.com/s2/favicons?domain=<domain>&sz=128
 ```
 
-and passes it to Discord as `large_image`. Discord then fetches the image from
-Google. This sends the visited domain to Google. The extension itself does not
-fetch the URL.
-
-You can use your own HTTPS URL template containing `{domain}` instead of
-Google. The privacy policy of that provider then applies. If you don't want
-domains sent to a third party, turn off **Use website icon** in the extension
+When that fallback is used, Google receives the visited domain. You can replace
+the template with your own provider. If you don't want the favicon URL included
+in your Discord activity, turn off **Use website icon** in the extension
 settings.
 
 ## Recipients and international transfers
@@ -136,12 +137,12 @@ The only recipients are:
 
 1. the local host on your computer,
 2. the Discord desktop app (and, through it, Discord's servers),
-3. with the website-icon feature enabled: Google or the image provider you
-   configured.
+3. with the website-icon feature enabled: the site hosting the active tab's
+   favicon, or Google/the image provider configured as a fallback.
 
-Discord and Google may process data outside your country or outside the
-EU/EEA. Those providers are not acting on behalf of the developer of this
-extension; their own privacy policies apply.
+Discord, Google, and the website or image provider may process data outside
+your country or outside the EU/EEA. Those providers are not acting on behalf of
+the developer of this extension; their own privacy policies apply.
 
 ## Retention and deletion
 

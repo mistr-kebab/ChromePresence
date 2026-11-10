@@ -84,7 +84,8 @@
 .preview-art img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  padding: 7px;
+  object-fit: contain;
 }
 
 .preview-copy {

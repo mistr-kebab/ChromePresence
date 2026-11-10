@@ -47,11 +47,31 @@ function iconUrl(template, host) {
   }
 }
 
-function buildAssets(settings, host) {
+export function safeFaviconUrl(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw || raw.length > 2048) return '';
+
+  try {
+    const url = new URL(raw);
+    if (
+      (url.protocol !== 'http:' && url.protocol !== 'https:') ||
+      url.username ||
+      url.password
+    ) {
+      return '';
+    }
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
+function buildAssets(settings, host, tab) {
   const assets = {};
 
   if (settings.showSiteIcon) {
-    const external = iconUrl(settings.siteIconTemplate, host);
+    const external =
+      safeFaviconUrl(tab.favIconUrl) || iconUrl(settings.siteIconTemplate, host);
     if (external) {
       assets.large_image = external;
       assets.large_text = truncate(host);
@@ -124,7 +144,7 @@ export function createActivity({ tab, settings, startedAt, now = Date.now() }) {
     activity.timestamps = { start: Math.floor(startedAt / 1000) };
   }
 
-  const assets = buildAssets(settings, host);
+  const assets = buildAssets(settings, host, tab);
   if (assets) activity.assets = assets;
 
   return { activity, reason: null, host };
